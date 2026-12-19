@@ -127,6 +127,9 @@
         <span>Múltipla escolha, 2 pontos por acerto, alternativas embaralhadas e correção detalhada somente ao final.</span>
       </button>
     </div>
+    <div class="actions">
+      <button type="button" class="secondary" id="startCEFrom">Escolher questão inicial</button>
+    </div>
     <div class="notice" style="margin-top:18px"><strong>Seus erros ficam salvos neste navegador.</strong> Os dados não são enviados para um servidor; use o CSV para guardar uma cópia ou compartilhar os temas que quer reforçar.</div>
     <div class="actions">
       <button type="button" class="secondary hidden" id="reviewCE"></button>
@@ -463,10 +466,10 @@ let ceAnsweredCount = 0;
 let ceAnswered = false;
 let ceSessionQuestions = ceQuestions;
 
-function startCE(retryOnly = false){
+function startCE(retryOnly = false, startAt = 1){
   ceSessionQuestions = retryOnly
     ? ceQuestions.filter(q => getMistakes()[`ce:${q.id}`])
-    : ceQuestions;
+    : ceQuestions.slice(startAt - 1);
   if(!ceSessionQuestions.length) return;
   hideScreens();
   document.getElementById('ceScreen').classList.remove('hidden');
@@ -590,6 +593,16 @@ function finishCE(){
 
 // ---------- navegação inicial ----------
 document.getElementById('startCE').onclick = () => startCE(false);
+document.getElementById('startCEFrom').onclick = () => {
+  const value = prompt(`Número inicial (1 a ${ceQuestions.length}):`, '1');
+  if(value === null) return;
+  const startAt = Number(value);
+  if(!Number.isInteger(startAt) || startAt < 1 || startAt > ceQuestions.length){
+    alert(`Digite um número entre 1 e ${ceQuestions.length}.`);
+    return;
+  }
+  startCE(false, startAt);
+};
 document.getElementById('startMC').onclick = () => startMC(false);
 showHome();
 </script>
