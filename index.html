@@ -591,7 +591,7 @@ function finishCE(){
 }
 
 // ---------- navegação inicial ----------
-document.getElementById('startCE').onclick = startCE;
+document.getElementById('startCE').onclick = () => startCE(false);
 document.getElementById('startMC').onclick = () => startMC(false);
 showHome();
 </script>
