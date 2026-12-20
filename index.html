@@ -153,9 +153,10 @@
     </div>
     <div class="actions">
       <button type="button" class="secondary" id="ceHome">Início</button>
+      <button type="button" class="secondary" id="cePrev">Anterior</button>
       <button type="button" class="finish-btn" id="ceFinish">Pronto</button>
       <button type="button" class="secondary" id="downloadErrors">Salvar CSV</button>
-      <button type="button" class="primary" id="ceNext" disabled>Próxima</button>
+      <button type="button" class="primary" id="ceNext">Próxima</button>
     </div>
   </div>
 
@@ -463,7 +464,7 @@ function finish(){
 let ceIndex = 0;
 let ceCorrect = 0;
 let ceAnsweredCount = 0;
-let ceAnswered = false;
+let ceAnswers = [];
 let ceSessionQuestions = ceQuestions;
 
 function startCE(retryOnly = false, startAt = 1){
@@ -480,12 +481,12 @@ function startCE(retryOnly = false, startAt = 1){
   ceIndex = 0;
   ceCorrect = 0;
   ceAnsweredCount = 0;
+  ceAnswers = Array(ceSessionQuestions.length).fill(null);
   renderCE();
   window.scrollTo(0,0);
 }
 
 function renderCE(){
-  ceAnswered = false;
   const q = ceSessionQuestions[ceIndex];
   document.getElementById('progressText').textContent = `Questão ${ceIndex+1} de ${ceSessionQuestions.length}`;
   document.getElementById('progressBar').style.width = `${((ceIndex+1)/ceSessionQuestions.length)*100}%`;
@@ -500,17 +501,31 @@ function renderCE(){
   bE.className = 'ce-btn';
   bC.disabled = false;
   bE.disabled = false;
+  document.getElementById('cePrev').disabled = ceIndex === 0;
   document.getElementById('ceFeedback').className = 'feedback hidden';
-  document.getElementById('ceNext').disabled = true;
+  if(ceAnswers[ceIndex] !== null){
+    const qAnswer = ceAnswers[ceIndex];
+    const chosenBtn = qAnswer === 'Certo' ? bC : bE;
+    const correctBtn = q.gabarito === 'Certo' ? bC : bE;
+    chosenBtn.classList.add(qAnswer === q.gabarito ? 'correct' : 'wrong');
+    if(qAnswer !== q.gabarito) correctBtn.classList.add('correct');
+    document.getElementById('fbTitle').textContent = qAnswer === q.gabarito ? 'Você acertou!' : `Você errou. Resposta correta: ${q.gabarito}`;
+    document.getElementById('fbGab').innerHTML = `<b>Gabarito:</b> ${escapeHTML(q.gabarito)}`;
+    document.getElementById('fbJust').innerHTML = `<b>Justificativa:</b> ${escapeHTML(q.justificativa)}`;
+    document.getElementById('fbFonte').textContent = `Fonte: ${q.fonte}`;
+    document.getElementById('ceFeedback').className = 'feedback ' + (qAnswer === q.gabarito ? 'fb-ok' : 'fb-bad');
+  }
   document.getElementById('ceNext').textContent = ceIndex === ceSessionQuestions.length-1 ? 'Concluir' : 'Próxima';
 }
 
 function answerCE(resp){
-  if(ceAnswered) return;
-  ceAnswered = true;
   const q = ceSessionQuestions[ceIndex];
+  const previous = ceAnswers[ceIndex];
+  if(previous === resp) return;
+  if(previous === null) ceAnsweredCount++;
+  else if(previous === q.gabarito) ceCorrect--;
   const ok = resp === q.gabarito;
-  ceAnsweredCount++;
+  ceAnswers[ceIndex] = resp;
   if(ok){
     ceCorrect++;
     clearMistake('ce', q.id);
@@ -538,8 +553,10 @@ function answerCE(resp){
 
 document.getElementById('ceCerto').onclick = () => answerCE('Certo');
 document.getElementById('ceErrado').onclick = () => answerCE('Errado');
+document.getElementById('cePrev').onclick = () => {
+  if(ceIndex > 0){ ceIndex--; renderCE(); window.scrollTo(0,0); }
+};
 document.getElementById('ceNext').onclick = () => {
-  if(!ceAnswered) return;
   if(ceIndex < ceSessionQuestions.length-1){ ceIndex++; renderCE(); window.scrollTo(0,0); }
   else finishCE();
 };
