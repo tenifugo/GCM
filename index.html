@@ -488,10 +488,10 @@ function startCE(retryOnly = false, startAt = 1){
 
 function renderCE(){
   const q = ceSessionQuestions[ceIndex];
-  document.getElementById('progressText').textContent = `Questão ${ceIndex+1} de ${ceSessionQuestions.length}`;
-  document.getElementById('progressBar').style.width = `${((ceIndex+1)/ceSessionQuestions.length)*100}%`;
+  document.getElementById('progressText').textContent = `Questão ${q.id} de ${ceQuestions.length}`;
+  document.getElementById('progressBar').style.width = `${(q.id/ceQuestions.length)*100}%`;
   document.getElementById('scoreLive').textContent = `Acertos: ${ceCorrect} · Respondidas: ${ceAnsweredCount}`;
-  document.getElementById('ceNum').textContent = `QUESTÃO ${ceIndex+1}`;
+  document.getElementById('ceNum').textContent = `QUESTÃO ${q.id}`;
   document.getElementById('ceTag').textContent = `${q.materia} · ${q.tema}`;
   document.getElementById('ceText').textContent = q.enunciado;
 
